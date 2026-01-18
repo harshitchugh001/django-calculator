@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator App</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(120deg, #eef2f3, #d9e4f5);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                margin: 40px auto;
+            }
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        form input, form select {
+            padding: 12px;
+            margin: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            width: 100%;
+        }
+
+        select {
+            max-width: 120px; /* optional, better spacing */
+            justify-self: center;
+        }
+
+        button {
+            padding: 12px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        /* Tablet */
+        @media (min-width: 600px) {
+            form {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            button {
+                grid-column: span 2;
+            }
+        }
+
+        /* Desktop */
+        @media (min-width: 900px) {
+            form {
+                grid-template-columns: repeat(3, 1fr);
+                column-gap: 20px;
+                row-gap: 20px;
+            }
+
+            button {
+                grid-column: span 3;
+                width: 200px;
+                justify-self: center;
+            }
+        }
+
+        .history {
+            margin-top: 40px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        table th, table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        table th {
+            background: #f1f5f9;
+            font-weight: 600;
+        }
+
+        table tr:hover {
+            background: #f9fafb;
+        }
+
+        .empty {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculator</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.num1 }}
+        {{ form.operator }}
+        {{ form.num2 }}
+        <button type="submit">Calculate</button>
+    </form>
+
+    <div class="history">
+        <h2>Calculation History</h2>
+
+        {% if calculations %}
+        <div class="table-wrapper">
+            <table>
+                <tr>
+                    <th>Expression</th>
+                    <th>Result</th>
+                    <th>Date</th>
+                </tr>
+                {% for calc in calculations %}
+                <tr>
+                    <td>{{ calc.num1 }} {{ calc.operator }} {{ calc.num2 }}</td>
+                    <td>{{ calc.result }}</td>
+                    <td>{{ calc.created_at|date:"d M Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% else %}
+            <div class="empty">No calculations yet</div>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>
