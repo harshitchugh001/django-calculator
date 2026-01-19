@@ -28,10 +28,31 @@
             }
         }
 
-        h1 {
-            text-align: center;
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0;
             color: #333;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: 6px;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
         }
 
         form {
@@ -50,11 +71,11 @@
         }
 
         select {
-            max-width: 120px; /* optional, better spacing */
+            max-width: 120px;
             justify-self: center;
         }
 
-        button {
+        button.calculate-btn {
             padding: 12px;
             background: #2563eb;
             color: #fff;
@@ -65,7 +86,7 @@
             width: 100%;
         }
 
-        button:hover {
+        button.calculate-btn:hover {
             background: #1e40af;
         }
 
@@ -75,7 +96,7 @@
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            button {
+            button.calculate-btn {
                 grid-column: span 2;
             }
         }
@@ -88,7 +109,7 @@
                 row-gap: 20px;
             }
 
-            button {
+            button.calculate-btn {
                 grid-column: span 3;
                 width: 200px;
                 justify-self: center;
@@ -134,16 +155,27 @@
 <body>
 
 <div class="container">
-    <h1>Calculator</h1>
 
+    <!-- Header with Logout -->
+    <div class="header">
+        <h1>Calculator</h1>
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </div>
+
+    <!-- Calculator Form -->
     <form method="post">
         {% csrf_token %}
         {{ form.num1 }}
         {{ form.operator }}
         {{ form.num2 }}
-        <button type="submit">Calculate</button>
+        <button type="submit" class="calculate-btn">Calculate</button>
     </form>
 
+    <!-- History -->
     <div class="history">
         <h2>Calculation History</h2>
 
@@ -168,6 +200,7 @@
             <div class="empty">No calculations yet</div>
         {% endif %}
     </div>
+
 </div>
 
 </body>
