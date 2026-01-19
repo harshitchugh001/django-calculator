@@ -1,12 +1,24 @@
+from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.utils.timezone import now
 from .forms import CalculatorForm
 from .models import Calculation
 
-@login_required
 def calculator_view(request):
-    calculations = Calculation.objects.filter(user=request.user)
+    form = CalculatorForm()
+    calculations = []
 
+    # LOGGED IN USER
+    if request.user.is_authenticated:
+        calculations = Calculation.objects.filter(
+            user=request.user
+        ).order_by('-created_at')
+
+    # GUEST USER (SESSION)
+    else:
+        calculations = request.session.get('guest_calculations', [])
+
+    # FORM SUBMIT
     if request.method == "POST":
         form = CalculatorForm(request.POST)
         if form.is_valid():
@@ -20,20 +32,38 @@ def calculator_view(request):
                 result = num1 - num2
             elif operator == '*':
                 result = num1 * num2
-            else:
+            elif operator == '/':
                 result = num1 / num2 if num2 != 0 else 0
 
-            Calculation.objects.create(
-                user=request.user,
-                num1=num1,
-                num2=num2,
-                operator=operator,
-                result=result
-            )
+            # SAVE FOR LOGGED IN USER
+            if request.user.is_authenticated:
+                Calculation.objects.create(
+                    user=request.user,
+                    num1=num1,
+                    num2=num2,
+                    operator=operator,
+                    result=result
+                )
 
-            return redirect('/')
-    else:
-        form = CalculatorForm()
+            # SAVE FOR GUEST (SESSION)
+            else:
+                guest_data = request.session.get('guest_calculations', [])
+
+                guest_data.insert(0, {
+                    'num1': num1,
+                    'num2': num2,
+                    'operator': operator,
+                    'result': result,
+                    'created_at': now().strftime("%d %b %Y %H:%M")
+                })
+
+                request.session['guest_calculations'] = guest_data
+                request.session.modified = True
+
+            return render(request, 'calculator/calculator.html', {
+                'form': CalculatorForm(),
+                'calculations': calculations
+            })
 
     return render(request, 'calculator/calculator.html', {
         'form': form,

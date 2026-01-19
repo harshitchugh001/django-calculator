@@ -49,10 +49,26 @@
             border: none;
             color: #fff;
             cursor: pointer;
+            text-decoration: none;
         }
 
         .logout-btn:hover {
             background: #dc2626;
+        }
+
+        .login-btn {
+            background: #2563eb;
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: 6px;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .login-btn:hover {
+            background: #1e40af;
         }
 
         form {
@@ -63,16 +79,10 @@
 
         form input, form select {
             padding: 12px;
-            margin: 5px;
             border-radius: 6px;
             border: 1px solid #ccc;
             font-size: 15px;
             width: 100%;
-        }
-
-        select {
-            max-width: 120px;
-            justify-self: center;
         }
 
         button.calculate-btn {
@@ -90,7 +100,6 @@
             background: #1e40af;
         }
 
-        /* Tablet */
         @media (min-width: 600px) {
             form {
                 grid-template-columns: repeat(2, 1fr);
@@ -101,12 +110,9 @@
             }
         }
 
-        /* Desktop */
         @media (min-width: 900px) {
             form {
                 grid-template-columns: repeat(3, 1fr);
-                column-gap: 20px;
-                row-gap: 20px;
             }
 
             button.calculate-btn {
@@ -118,10 +124,6 @@
 
         .history {
             margin-top: 40px;
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
         }
 
         table {
@@ -156,17 +158,26 @@
 
 <div class="container">
 
-    <!-- Header with Logout -->
     <div class="header">
         <h1>Calculator</h1>
 
+        {% if request.user.is_authenticated %}
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
             <button type="submit" class="logout-btn">Logout</button>
         </form>
+        {% else %}
+            <a href="/login/" class="login-btn">Login</a>
+        {% endif %}
     </div>
 
-    <!-- Calculator Form -->
+    {% if not request.user.is_authenticated %}
+    <div style="background:#fef3c7;padding:10px;border-radius:6px;margin-bottom:15px;text-align:center">
+        You are using calculator as a <b>Guest</b>.
+        <a href="/login/">Login</a> to save history permanently.
+    </div>
+    {% endif %}
+
     <form method="post">
         {% csrf_token %}
         {{ form.num1 }}
@@ -175,27 +186,31 @@
         <button type="submit" class="calculate-btn">Calculate</button>
     </form>
 
-    <!-- History -->
     <div class="history">
         <h2>Calculation History</h2>
 
         {% if calculations %}
-        <div class="table-wrapper">
-            <table>
-                <tr>
-                    <th>Expression</th>
-                    <th>Result</th>
-                    <th>Date</th>
-                </tr>
-                {% for calc in calculations %}
-                <tr>
-                    <td>{{ calc.num1 }} {{ calc.operator }} {{ calc.num2 }}</td>
-                    <td>{{ calc.result }}</td>
-                    <td>{{ calc.created_at|date:"d M Y H:i" }}</td>
-                </tr>
-                {% endfor %}
-            </table>
-        </div>
+        <table>
+            <tr>
+                <th>Expression</th>
+                <th>Result</th>
+                <th>Date</th>
+            </tr>
+
+            {% for calc in calculations %}
+            <tr>
+                <td>{{ calc.num1 }} {{ calc.operator }} {{ calc.num2 }}</td>
+                <td>{{ calc.result }}</td>
+                <td>
+                    {% if request.user.is_authenticated %}
+                        {{ calc.created_at|date:"d M Y H:i" }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
         {% else %}
             <div class="empty">No calculations yet</div>
         {% endif %}
